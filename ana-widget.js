@@ -13,9 +13,9 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #ana-launch{position:fixed;right:22px;bottom:120px;z-index:99999;border:0;border-radius:999px;
-      padding:14px 20px;background:#d6ad55;color:#101010;font:700 15px Arial;cursor:pointer;
-      box-shadow:0 5px 22px #0005}
+    #ana-launch{position:fixed;right:22px;bottom:110px;z-index:99999;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;font:700 13px Arial;color:#f4d58f;text-shadow:0 2px 8px #000}
+    #ana-launch .ana-ball{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d492,#d6ad55 65%,#a87f2e);display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 6px 22px #0007;border:2px solid #f4d58f;animation:anaBounce 2.4s ease-in-out infinite}
+    @keyframes anaBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
     #ana-panel{position:fixed;right:22px;bottom:150px;z-index:99999;width:min(360px,calc(100vw - 28px));
       height:min(540px,calc(100vh - 115px));display:none;flex-direction:column;overflow:hidden;
       border:1px solid #b99142;border-radius:16px;background:#111;color:#f5f1e8;
@@ -56,7 +56,7 @@
   const launch = document.createElement("button");
   launch.id = "ana-launch";
   launch.type = "button";
-  launch.innerHTML = '<span style="font-size:20px;vertical-align:-3px">🤖</span> Fale com a ANA';
+  launch.innerHTML = '<span class="ana-ball">🤖</span><span>Falar com a Ana</span>';
   const panel = document.createElement("section");
   panel.id = "ana-panel";
   panel.innerHTML = `
