@@ -130,7 +130,7 @@ let lastQuestion = "";
   }
 }
   function services() {
-    message("Podemos orientar seu primeiro contato sobre projetos e serviços de engenharia. Para confirmar se atendemos sua necessidade, conte um pouco sobre o que você procura.");
+    message("Estes são os serviços da Dantas Engenharia e Projetos:\n\n• Projetos arquitetônicos\n• Projetos estruturais\n• Projetos elétricos\n• Projetos hidráulicos\n• Regularização de imóveis\n• Gerenciamento de obras\n• Laudos e avaliações\n• Consultoria em engenharia\n\nTambém atendemos construção, reforma e ampliação residencial. Atendemos Itapeva e região, com possibilidade de atendimento remoto para outras localidades.");
     buttons([
       {label:"Quero explicar meu projeto", action:()=>startLead()},
       {label:"Falar com a equipe", action:()=>whatsapp("Olá! Gostaria de informações sobre os serviços da Dantas Engenharia e Projetos.")},
@@ -138,16 +138,18 @@ let lastQuestion = "";
     ]);
   }
  function makeText() {
-  return `Olá! Gostaria de atendimento da Dantas Engenharia e Projetos.
-
-Nome: ${lead.nome}
-Cidade: ${lead.cidade}
-Serviço/projeto: ${lead.servico}
-Possui terreno: ${lead.terreno || "Não informado"}
-Tipo de reforma: ${lead.tipoReforma || "Não informado"}
-Metragem: ${lead.metragem || "Não informado"}
-Detalhes: ${lead.detalhes || "Não informado"}
-Melhor horário: ${lead.horario || "Não informado"}`;
+  const linhas = [
+    ["Nome", lead.nome],
+    ["Cidade", lead.cidade],
+    ["Serviço/projeto", lead.servico],
+    ["Possui terreno", lead.terreno],
+    ["Tipo de reforma", lead.tipoReforma],
+    ["Metragem", lead.metragem],
+    ["Detalhes", lead.detalhes],
+    ["Melhor horário para contato", lead.horario]
+  ].filter(([, valor]) => valor && valor.trim())
+   .map(([rotulo, valor]) => rotulo + ": " + valor);
+  return "Olá! Gostaria de atendimento da Dantas Engenharia e Projetos.\n\n" + linhas.join("\n");
 }
   function whatsapp(text) {
     message("Escolha por qual WhatsApp deseja continuar. A mensagem só será enviada quando você confirmar no WhatsApp.");
@@ -158,7 +160,7 @@ Melhor horário: ${lead.horario || "Não informado"}`;
   }
   function finish() {
     const text = makeText();
-    message("Obrigado pelas informações! Você pode continuar pelo WhatsApp e enviar seu pedido à nossa equipe.");
+    message("Obrigado pelas informações! Confira o resumo do seu pedido:\n\n" + text + "\n\nSe estiver tudo certo, continue pelo WhatsApp para enviar à nossa equipe. A mensagem só é enviada quando você confirmar no WhatsApp.");
     buttons(WHATSAPP.map(w => ({
       label:w.label,
       action:()=>window.open("https://wa.me/"+w.number+"?text="+encodeURIComponent(text),"_blank","noopener")
@@ -195,19 +197,40 @@ let answer = "";
       answer = "Tudo ótimo por aqui! E você? 😊";
     }
     else if (q.includes("horario") || q.includes("funcionamento") || q.includes("abre") || q.includes("fecha")) {
-      answer = "Nosso horário de atendimento é das 08:00 às 12:00 e das 13:00 às 18:00.";
+      answer = "Nosso horário de atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:00 às 18:00. Se estiver fora desse horário, você pode deixar seu pedido por aqui mesmo, escolhendo 'Solicitar orçamento', que a equipe retorna assim que possível.";
     }
     
     else if (q.includes("servico") || q.includes("trabalha") || q.includes("oferece")) {
-      answer = "A Dantas Engenharia e Projetos atua na área de engenharia e projetos. Conte qual serviço você procura para que eu possa orientar você corretamente.";
+      answer = "Trabalhamos com projetos arquitetônicos, estruturais, elétricos e hidráulicos, regularização de imóveis, gerenciamento de obras, laudos e avaliações e consultoria em engenharia. Também atendemos construção, reforma e ampliação residencial. Qual desses você procura?";
+    }
+    else if (q.includes("orcamento") || q.includes("preco") || q.includes("valor") || q.includes("custa") || q.includes("custo") || q.includes("investimento")) {
+      message("O valor depende das características de cada projeto, por isso a equipe prepara o orçamento depois de entender o seu caso, sem compromisso. Vou coletar as informações essenciais para encaminhar seu pedido.");
+      startLead();
+      return;
+    }
+    else if (q.includes("prazo") || q.includes("demora") || q.includes("quanto tempo")) {
+      answer = "O prazo varia conforme o tipo e a complexidade do projeto. Coletando suas informações agora, a equipe consegue passar uma previsão realista no retorno. Quer que eu inicie seu pedido?";
+      buttons([
+        {label:"Solicitar orçamento", action:()=>startLead()},
+        {label:"Falar com a equipe", action:()=>whatsapp("Olá! Gostaria de saber o prazo para um projeto com a Dantas Engenharia e Projetos.")}
+      ]);
+    }
+    else if (q.includes("endereco") || q.includes("localizacao") || q.includes("onde fica") || q.includes("onde voces")) {
+      answer = "Estamos na R. Olívia Marques, 178 - sala 1 - Centro, Itapeva - SP, 18400-100. Atendemos Itapeva e região, com possibilidade de atendimento remoto para outras localidades. Para falar com a equipe, é só escolher um dos nossos WhatsApps.";
+      buttons(WHATSAPP.map(w => ({
+        label: w.label,
+        action: () => window.open("https://wa.me/" + w.number, "_blank", "noopener")
+      })));
+    }
+    else if (q.includes("atendem") || q.includes("atende minha") || q.includes("atende a") || q.includes("cidade") || q.includes("regiao") || q.includes("itapeva")) {
+      answer = "Atendemos Itapeva e região, com possibilidade de atendimento remoto para outras localidades. Me diga sua cidade no pedido de orçamento que a equipe confirma o atendimento para o seu caso.";
+      buttons([
+        {label:"Solicitar orçamento", action:()=>startLead()},
+        {label:"Falar com a equipe", action:()=>whatsapp("Olá! Gostaria de confirmar se vocês atendem minha cidade.")}
+      ]);
     }
     else if (q.includes("sugest") || q.includes("projeto") || q.includes("construir") || q.includes("obra")) {
       answer = "Será um prazer ajudar! Você pretende realizar um projeto residencial, comercial, rural ou outro tipo de obra? Conte um pouco sobre sua ideia.";
-    }
-    else if (q.includes("orcamento") || q.includes("preco") || q.includes("valor")) {
-      message("Posso iniciar seu atendimento para orçamento!");
-      startLead();
-      return;
     }
     else if (q.includes("equipe") || q.includes("atendente") || q.includes("humano")) {
       answer = "Claro! Você pode falar diretamente com nossa equipe pelos nossos canais de WhatsApp.";
@@ -243,7 +266,7 @@ let answer = "";
       ask("metragem", "Qual é a área atual do imóvel e quanto pretende ampliar? Se não souber, pode informar uma estimativa.");
     }
     else {
-      ask("servico", "Qual serviço ou projeto residencial você deseja realizar?");
+      ask("servico", "Qual serviço você procura? Por exemplo: projeto arquitetônico, estrutural, elétrico ou hidráulico, regularização de imóvel, gerenciamento de obra, laudo/avaliação, consultoria, construção, reforma ou ampliação.");
     }
   }
   else if (current === "servico") {
