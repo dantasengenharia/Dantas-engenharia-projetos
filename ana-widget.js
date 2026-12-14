@@ -193,6 +193,9 @@ let answer = "";
     else if (q.includes("boa noite")) {
       answer = "Boa noite! Seja muito bem-vindo(a)! Como posso ajudar?";
     }
+    else if (q.includes("obrigado") || q.includes("obrigada") || q.includes("valeu") || q.includes("agradeco") || q.includes("muito obrigado")) {
+      answer = "Por nada! 😊 Fico feliz em ajudar. Se precisar de qualquer outra coisa, é só me chamar ou falar com nossa equipe pelo WhatsApp.";
+    }
     else if (q.includes("tudo bem") || q.includes("tudo bom")) {
       answer = "Tudo ótimo por aqui! E você? 😊";
     }
