@@ -260,8 +260,9 @@ h2 {
   color: var(--gold);
 }
 
-.portfolio-grid{max-width:1100px;margin:auto;display:grid;gap:28px}
-.project-card{background:#202020;border:1px solid #51452f;border-radius:10px;padding:22px;text-align:left}
+.portfolio-grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.project-card{background:#202020;border:1px solid #51452f;border-radius:10px;padding:16px;text-align:left;transition:transform .35s ease,box-shadow .35s ease}
+.project-card:hover{transform:scale(1.04);box-shadow:0 14px 34px #0009;z-index:3;position:relative}
 .project-card h3{color:var(--gold);margin:0 0 6px;font-size:22px}
 .project-card p{color:#ccc;margin:0 0 16px}
 .carousel{position:relative;overflow:hidden;border-radius:8px;background:#111}
