@@ -14,8 +14,14 @@
   const style = document.createElement("style");
   style.textContent = `
     #ana-launch{position:fixed;right:22px;bottom:110px;z-index:99999;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;font:700 13px Arial;color:#f4d58f;text-shadow:0 2px 8px #000}
-    #ana-launch .ana-ball{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d492,#d6ad55 65%,#a87f2e);display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 6px 22px #0007;border:2px solid #f4d58f;animation:anaBounce 2.4s ease-in-out infinite}
-    @keyframes anaBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    #ana-launch .ana-ball{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d492,#d6ad55 65%,#a87f2e);display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 6px 22px #0007;border:2px solid #f4d58f;animation:anaBounce 1.8s ease-in-out infinite}
+    @keyframes anaBounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+    .ana-typing{display:inline-flex;gap:5px;padding:13px 16px}
+    .ana-typing span{width:8px;height:8px;border-radius:50%;background:#f4d58f;animation:anaDot 1s infinite}
+    .ana-typing span:nth-child(2){animation-delay:.18s}.ana-typing span:nth-child(3){animation-delay:.36s}
+    @keyframes anaDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+    .ana-eye{transform-origin:center;animation:anaBlink 3.6s infinite}
+    @keyframes anaBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
     #ana-panel{position:fixed;right:22px;bottom:150px;z-index:99999;width:min(360px,calc(100vw - 28px));
       height:min(540px,calc(100vh - 115px));display:none;flex-direction:column;overflow:hidden;
       border:1px solid #b99142;border-radius:16px;background:#111;color:#f5f1e8;
@@ -56,7 +62,7 @@
   const launch = document.createElement("button");
   launch.id = "ana-launch";
   launch.type = "button";
-  launch.innerHTML = '<span class="ana-ball">🤖</span><span>Falar com a Ana</span>';
+  launch.innerHTML = '<span class="ana-ball"><svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="34" fill="#f6cfa5"/><path d="M16 52c-4-30 14-46 34-46s38 16 34 46c-2 12-8 18-12 18 2-16-2-30-10-36-10 6-26 6-36-2-8 8-10 22-8 38-4 0-10-6-12-18z" fill="#5b3a24"/><circle class="ana-eye" cx="38" cy="54" r="4" fill="#222"/><circle class="ana-eye" cx="62" cy="54" r="4" fill="#222"/><circle cx="31" cy="65" r="6" fill="#f2a0a0" opacity=".75"/><circle cx="69" cy="65" r="6" fill="#f2a0a0" opacity=".75"/><path d="M40 68q10 9 20 0" stroke="#8a4b3a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 8l5-6 4 7 8-2-3 8H36l-3-8 8 2 4-7z" fill="#d6ad55"/></svg></span><span>Falar com a Ana</span>';
   const panel = document.createElement("section");
   panel.id = "ana-panel";
   panel.innerHTML = `
@@ -84,12 +90,32 @@
 };
   let awaiting = "";
 let lastQuestion = "";
+  let anaQueue = Promise.resolve();
   function message(text, who="bot") {
-    const el = document.createElement("div");
-    el.className = "ana-msg " + (who === "user" ? "ana-user" : "ana-bot");
-    el.textContent = text;
-    chat.appendChild(el);
-    chat.scrollTop = chat.scrollHeight;
+    if (who === "user") {
+      const el = document.createElement("div");
+      el.className = "ana-msg ana-user";
+      el.textContent = text;
+      chat.appendChild(el);
+      chat.scrollTop = chat.scrollHeight;
+      return;
+    }
+    anaQueue = anaQueue.then(() => new Promise(resolve => {
+      const typing = document.createElement("div");
+      typing.className = "ana-msg ana-bot ana-typing";
+      typing.innerHTML = "<span></span><span></span><span></span>";
+      chat.appendChild(typing);
+      chat.scrollTop = chat.scrollHeight;
+      setTimeout(() => {
+        typing.remove();
+        const el = document.createElement("div");
+        el.className = "ana-msg ana-bot";
+        el.textContent = text;
+        chat.appendChild(el);
+        chat.scrollTop = chat.scrollHeight;
+        resolve();
+      }, 750);
+    }));
   }
   function buttons(items) {
     options.replaceChildren();
