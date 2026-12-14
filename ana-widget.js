@@ -56,7 +56,7 @@
   const launch = document.createElement("button");
   launch.id = "ana-launch";
   launch.type = "button";
-  launch.textContent = "Fale com a ANA";
+  launch.innerHTML = '<span style="font-size:20px;vertical-align:-3px">🤖</span> Fale com a ANA';
   const panel = document.createElement("section");
   panel.id = "ana-panel";
   panel.innerHTML = `
